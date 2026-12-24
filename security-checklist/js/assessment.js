@@ -6,7 +6,7 @@
   const { ORG } = scoring;
 
   const actionKey = (itemId, scope) => itemId + '|' + scope;
-  const emptyAction = () => ({ status: '조치 예정', plan: '', owner: '', due: '', doneAt: '', evidence: '', reason: '', compensating: '', approvedAt: '', approvalRef: '' });
+  const emptyAction = () => ({ status: '조치 예정', plan: '', owner: '', due: '', doneAt: '', evidence: '', reason: '', compensating: '', approvedAt: '', approvalRef: '', retestResult: '', retestAt: '', retestBy: '' });
 
   function newAssessmentError(data, criteria, assetIds) {
     if (!String(data.title || '').trim()) return '진단명을 입력하세요.';
@@ -30,7 +30,7 @@
     const row = (assessment.results[itemId] ||= {});
     const next = { verdict: '', finding: '', evidence: '', ...row[scope], ...patch };
     delete next.carried; // 손으로 고친 결과는 더 이상 '이전 결과'가 아님
-    if (!next.verdict && !next.finding && !next.evidence) delete row[scope]; else row[scope] = next;
+    if (!next.verdict && !next.finding && !next.evidence && !next.method && !next.checker) delete row[scope]; else row[scope] = next;
     if (!Object.keys(row).length) delete assessment.results[itemId];
     // 취약·부분 조치가 아니게 되면 조치 기록은 남겨 두되 목록에서 빠집니다(다시 취약이 되면 이어서 씀).
   }
@@ -87,12 +87,17 @@
       if (!action.reason || !action.compensating.trim() || !action.approvedAt || !action.approvalRef.trim()) return '조치불가에는 사유, 보완대책, 최고경영자 승인일, 승인 문서 번호가 필요합니다.';
       if (!dates.isDate(action.approvedAt) || action.approvedAt > today) return '승인일은 오늘 이전이어야 합니다.';
     }
+    if (action.retestResult) {
+      if (action.status !== '조치 완료') return '재점검 결과는 조치 완료 상태에서 기록합니다.';
+      if (!action.retestAt || !action.retestBy.trim()) return '재점검에는 재점검일과 확인자가 필요합니다.';
+      if (!dates.isDate(action.retestAt) || action.retestAt < action.doneAt || action.retestAt > today) return '재점검일은 완료일부터 오늘 사이여야 합니다.';
+    }
     if (action.due && !dates.isDate(action.due)) return '조치 기한 형식이 올바르지 않습니다.';
     return '';
   }
 
   function actionState(action, today = dates.todayKst()) {
-    if (action.status === '조치 완료') return '조치 완료';
+    if (action.status === '조치 완료') return action.retestResult === '조치 미흡' ? '재조치 필요' : '조치 완료';
     if (action.status === '조치불가') return '조치불가';
     if (!action.owner.trim() || !action.due) return '계획 미수립';
     return action.due < today ? '기한 초과' : '조치 예정';
@@ -102,7 +107,7 @@
     const states = findings.map(f => actionState(f.action, today));
     const count = name => states.filter(s => s === name).length;
     const total = findings.length, done = count('조치 완료');
-    return { total, done, unfixable: count('조치불가'), overdue: count('기한 초과'), unplanned: count('계획 미수립'), planned: count('조치 예정'), rate: total ? done / total * 100 : null };
+    return { total, done, unfixable: count('조치불가'), overdue: count('기한 초과'), unplanned: count('계획 미수립'), planned: count('조치 예정'), rework: count('재조치 필요'), rate: total ? done / total * 100 : null };
   }
 
   // ── 실시 주기 ──────────────────────────────────────────

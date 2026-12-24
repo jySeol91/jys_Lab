@@ -17,7 +17,7 @@
     try { raw = localStorage.getItem(KEY); } catch { return { state: app.schema.fresh(), message: UNREADABLE }; }
     if (raw === null) return { state: app.schema.fresh(), message: '' };
     try {
-      const state = JSON.parse(raw);
+      const state = app.schema.upgrade(JSON.parse(raw));
       if (!app.schema.isValid(state)) throw new Error('invalid');
       return { state, message: '' };
     } catch {
@@ -42,7 +42,7 @@
 
   // → { kind: 'state', state } | { kind: 'legacy', legacy } . 형식이 맞지 않으면 예외.
   function parseBackup(text) {
-    const x = JSON.parse(text);
+    const x = app.schema.upgrade(JSON.parse(text));
     if (app.schema.isValid(x)) return { kind: 'state', state: x };
     if (app.schema.isLegacy(x)) return { kind: 'legacy', legacy: x };
     throw new Error('invalid backup');
