@@ -54,6 +54,14 @@
     </details>`;
   }
 
+  function filingHtml(current) {
+    const kind = s => s === '완료' ? 'ok' : s === '기한 초과' ? 'bad' : s === '기록 없음' ? '' : 'warn';
+    return `<section class="card" id="filing"><h2>금융 심의·보고</h2><p class="muted">취약점 분석·평가가 끝난 뒤 금융회사가 거치는 절차입니다. 규모가 작은 회사는 금융위원회 고시에 따라 완화될 수 있습니다(시행령 제11조의6제4항).</p>
+      <div class="scroll"><table><thead><tr><th>절차</th><th>기한</th><th>상태</th><th>한 날</th><th>문서번호</th></tr></thead><tbody>${A.filingOf(current).map(f => `<tr data-filing="${f.key}">
+        <td><strong>${esc(f.name)}</strong><details class="clause"><summary>${esc(f.basis.join(', '))}</summary>${ui.clauseHtml(f.basis)}</details></td><td>${f.due ? `${esc(f.due)}<br><small>종료 후 ${f.days}일 이내</small>` : '-'}</td>
+        <td>${badge(f.state, kind(f.state))}</td><td><input type="date" aria-label="${esc(f.name)} 날짜" data-field="At" value="${esc(f.at)}"></td><td><input aria-label="${esc(f.name)} 문서번호" data-field="Ref" maxlength="200" value="${esc(f.ref)}"></td></tr>`).join('')}</tbody></table></div></section>`;
+  }
+
   function render() {
     const root = $('tab-actions');
     const current = ui.currentAssessment();
@@ -72,7 +80,13 @@
           <label>개선 구분<select id="actionPriorityFilter">${opts([['all', '전체'], ...RULES.PRIORITY_ORDER.map(p => [p, p])], view.priority)}</select></label>
         </div>
       </section>
-      <section class="card" id="findingList">${findings.length ? (shown.map(f => cardHtml(f, crit)).join('') || '<p>조건에 맞는 항목이 없습니다.</p>') : '<p>취약·부분 조치로 판정한 항목이 없습니다.</p>'}</section>`;
+      <section class="card" id="findingList">${findings.length ? (shown.map(f => cardHtml(f, crit)).join('') || '<p>조건에 맞는 항목이 없습니다.</p>') : '<p>취약·부분 조치로 판정한 항목이 없습니다.</p>'}</section>${filingHtml(current)}`;
+
+    $('filing').addEventListener('change', e => {
+      const row = e.target.closest('tr[data-filing]'), key = row.dataset.filing + e.target.dataset.field, value = e.target.value.trim();
+      if (e.target.dataset.field === 'At' && value && (value < current.start || value > dates.todayKst())) { say('날짜는 진단 시작일부터 오늘 사이여야 합니다.'); e.target.value = e.target.defaultValue; return; }
+      if (store.commit(next => { const a = next.assessments.find(x => x.id === current.id); a.filing = { ...A.emptyFiling(), ...a.filing, [key]: value }; }, '심의·보고 기록을 저장했습니다.')) render();
+    });
 
     $('actionAssessSelect').onchange = e => { ctx.assessmentId = e.target.value; render(); };
     $('actionStateFilter').onchange = e => { view.state = e.target.value; render(); };

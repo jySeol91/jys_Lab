@@ -110,6 +110,24 @@
     return { total, done, unfixable: count('조치불가'), overdue: count('기한 초과'), unplanned: count('계획 미수립'), planned: count('조치 예정'), rework: count('재조치 필요'), rate: total ? done / total * 100 : null };
   }
 
+  // ── 금융 심의·보고 ─────────────────────────────────────
+  // days: 진단 종료일부터 며칠 이내. 근거 조문은 js/data/finance-basis.js
+  const FILING = [
+    { key: 'committee', name: '정보보호위원회 심의·의결', basis: ['전자금융감독규정 제8조의2제3항제3호'] },
+    { key: 'fsc', name: '결과보고·이행계획서 금융위원회 제출', basis: ['전자금융거래법 시행령 제11조의6제3항', '전자금융감독규정 제37조의3제2항'], days: 30 },
+    { key: 'ceo', name: '이행계획 시행 결과 최고경영자 보고', basis: ['전자금융감독규정 제37조의2제5항'] }
+  ];
+  const emptyFiling = () => Object.fromEntries(FILING.flatMap(f => [[f.key + 'At', ''], [f.key + 'Ref', '']]));
+  function filingOf(assessment, today = dates.todayKst()) {
+    const saved = { ...emptyFiling(), ...assessment.filing };
+    return FILING.map(f => {
+      const at = saved[f.key + 'At'], due = f.days ? dates.addDays(assessment.end, f.days) : '';
+      const left = due && !at ? dates.daysBetween(today, due) : null;
+      const state = at ? (due && at > due ? '기한 지나 완료' : '완료') : left === null ? '기록 없음' : left < 0 ? '기한 초과' : `${left}일 남음`;
+      return { ...f, at, ref: saved[f.key + 'Ref'], due, state };
+    });
+  }
+
   // ── 실시 주기 ──────────────────────────────────────────
   // 마지막 진단 종료일부터 12개월(홈페이지 6개월)을 다음 기한으로 봅니다(보수적 계산).
   function cycleOf(asset, assessments, today = dates.todayKst()) {
@@ -124,6 +142,6 @@
 
   app.assessment = {
     actionKey, emptyAction, newAssessmentError, buildAssessment, setResult, carryOver,
-    priorityOf, defaultDue, findingsOf, actionError, actionState, remediationSummary, cycleOf
+    priorityOf, defaultDue, findingsOf, actionError, actionState, remediationSummary, cycleOf, FILING, emptyFiling, filingOf
   };
 })(window.SecurityChecklist = window.SecurityChecklist || {});

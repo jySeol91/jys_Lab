@@ -100,6 +100,7 @@
       ${carry ? `<p class="note">이전 진단에서 이어받음: 이어받은 판정 ${carried}칸 · 개정 추가 ${carry.added.length}개 · 개정 변경 ${carry.changed.length}개 · 개정 삭제 ${carry.removed.length}개. 추가·변경 항목은 미점검입니다. 이어받은 판정은 [이전 결과]로 표시되며 다시 확인하면 표시가 사라집니다.</p>` : ''}
       <form id="assetEditor" hidden><fieldset><legend>대상 자산</legend>${assetChecks(current.assetIds)}</fieldset><button class="primary">대상 자산 적용</button> <button type="button" id="cancelAssets">취소</button></form>
       <div id="scoreBoard">${scoreBoardHtml(result, crit)}</div>
+      ${scopes.length ? ui.mergePanel.html(current, scopes) : ''}
       ${scopes.length ? `<div class="toolbar">
         <label>점검 범위<select id="scopeSelect">${opts(scopes, view.scope)}</select></label>
         <label>보기<select id="filterSelect">${opts([['all', '전체'], ['unchecked', '미점검'], ['findings', '취약·부분 조치'], ['missing', '기록 누락'], ['carried', '이전 결과(재확인 필요)'], ['revised', '개정 추가·변경'], ['prevfail', '직전 진단 취약']], view.filter)}</select></label>
@@ -151,17 +152,17 @@
     }
   }
 
-  // 이 항목이 어느 통제의 증적이고, 기관별로 어떤 조항에 해당하는지
-  function basisText(itemId) {
-    const c = app.controlOf(itemId);
-    if (!c) return '';
-    const lines = Object.entries(app.CONTROL_SOURCES).filter(([k]) => c[k].length).map(([k, name]) => `${name}: ${c[k].join(', ')}`);
-    return [`ISMS-P ${c.id} ${c.name}`, ...lines].join('\n');
+  // 금융 근거는 조문 원문까지 보여 주고, 다른 기준은 검토 전 초안으로 접어 둡니다.
+  function basisHtml(itemId) {
+    const f = app.FINANCE.items[itemId], c = app.controlOf(itemId);
+    const finance = f ? `<p><strong>금융 근거</strong><br>${esc(f.why)}</p>${f.refs.map(([name, direct]) => `<details class="clause"><summary>${badge(direct ? '직접' : '취지', direct ? 'ok' : '')} ${esc(name)}</summary>${ui.clauseHtml([name])}</details>`).join('')}` : '';
+    const lines = c ? Object.entries(app.CONTROL_SOURCES).filter(([k]) => c[k].length).map(([k, name]) => `${name}: ${c[k].join(', ')}`) : [];
+    return finance + (c ? `<details class="clause"><summary>다른 기준 (검토 전 초안)</summary><p>${ui.multiline([`ISMS-P ${c.id} ${c.name}`, ...lines].join('\n'))}</p></details>` : '');
   }
 
   function detailBlock(item) {
-    const parts = [['점검 내용', item.content], ['판단 기준', item.criteria], ['대응 방안', item.remediation], ['조치 시 영향', item.impact], ['관련 통제와 근거 조항', basisText(item.id)]].filter(([, v]) => v);
-    return parts.length ? `<details class="criteria"><summary>점검 기준 보기</summary>${parts.map(([k, v]) => `<p><strong>${k}</strong><br>${ui.multiline(v)}</p>`).join('')}</details>` : '';
+    const parts = [['점검 내용', item.content], ['판단 기준', item.criteria], ['대응 방안', item.remediation], ['조치 시 영향', item.impact]].filter(([, v]) => v), basis = basisHtml(item.id);
+    return parts.length || basis ? `<details class="criteria"><summary>점검 기준·근거 보기</summary>${parts.map(([k, v]) => `<p><strong>${k}</strong><br>${ui.multiline(v)}</p>`).join('')}${basis}</details>` : '';
   }
 
   function renderRows(current, crit) {
@@ -265,6 +266,7 @@
 
     const body = $('itemRows');
     if (!body) return;
+    ui.mergePanel.bind(current, crit, render);
     body.addEventListener('change', onCellChange);
     // 글자를 입력하다 창을 닫아도 남도록, 입력이 멈추면 잠시 뒤 저장합니다(칸을 벗어날 때도 저장).
     let typing;
