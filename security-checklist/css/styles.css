@@ -122,6 +122,8 @@ details { margin: 10px 0; }
 summary { cursor: pointer; font-weight: 700; }
 details.criteria { margin: 6px 0 0; font-size: 14px; }
 details.criteria summary { font-weight: 600; color: #135b92; }
+details.clause { margin: 4px 0; font-size: 14px; }
+details.clause summary { cursor: pointer; }
 details.criteria p { margin: 6px 0; }
 
 output { display: block; margin-bottom: 12px; min-height: 1.5em; }

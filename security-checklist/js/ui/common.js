@@ -65,9 +65,12 @@
   const STATE_CLASS = { '조치 완료': 'ok', '조치불가': 'warn', '기한 초과': 'bad', '재조치 필요': 'bad', '계획 미수립': 'warn', '조치 예정': '', '정상': 'ok', '30일 이내 도래': 'warn', '진단 이력 없음': 'warn' };
   const badge = (text, kind = '') => `<span class="badge ${kind}">${esc(text)}</span>`;
 
+  // 금융 근거: 조문 이름과 원문
+  const clauseHtml = names => names.map(n => app.FINANCE.clauses[n] && `<p><strong>${esc(n)}</strong> ${esc(app.FINANCE.clauses[n].title)}<br>${multiline(app.FINANCE.clauses[n].text)}</p>`).filter(Boolean).join('');
+
   app.ui = {
     $, esc, opts, say, multiline, uid, download, safeFileName, store, ctx,
-    criteriaOf, assessmentOf, assetsById, currentAssessment, assessmentOptions, verdictLabel, levelLabel, STATE_CLASS, badge,
+    criteriaOf, assessmentOf, assetsById, currentAssessment, assessmentOptions, verdictLabel, levelLabel, STATE_CLASS, badge, clauseHtml,
     views: {}
   };
 })(window.SecurityChecklist);
