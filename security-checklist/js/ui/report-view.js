@@ -57,11 +57,11 @@
       <table><thead><tr><th>등급</th>${d.byLevel.map(l => `<th>${esc(l.level)}</th>`).join('')}</tr></thead><tbody>
         <tr><th>취약</th>${d.byLevel.map(l => `<td>${l.fail}</td>`).join('')}</tr><tr><th>부분 조치</th>${d.byLevel.map(l => `<td>${l.partial}</td>`).join('')}</tr></tbody></table>
       <h2>4. 취약 항목과 이행계획</h2>
-      <p>조치율 ${summary.rate === null ? '-' : fmt(summary.rate) + '%'} (조치 완료 ${summary.done} / 전체 ${summary.total}건) · 조치 예정 ${summary.planned} · 기한 초과 ${summary.overdue} · 계획 미수립 ${summary.unplanned} · 조치불가 ${summary.unfixable}</p>
+      <p>조치율 ${summary.rate === null ? '-' : fmt(summary.rate) + '%'} (조치 완료 ${summary.done} / 전체 ${summary.total}건) · 조치 예정 ${summary.planned} · 기한 초과 ${summary.overdue} · 계획 미수립 ${summary.unplanned} · 재조치 필요 ${summary.rework} · 조치불가 ${summary.unfixable}</p>
       ${findings.length ? `<table class="findings"><thead><tr><th>개선 구분</th><th>항목</th><th>대상</th><th>판정</th><th>발견 내용</th><th>대응 방안</th><th>이행계획</th></tr></thead><tbody>${findings.map(f => `<tr>
-        <td>${esc(f.priority)}</td><td><strong>${esc(f.item.id)}</strong> ${esc(f.item.name)}<br><small>등급 ${esc(f.item.level)}</small></td><td>${esc(f.scopeName)}</td>
+        <td>${esc(f.priority)}</td><td><strong>${esc(f.item.id)}</strong> ${esc(f.item.name)}<br><small>등급 ${esc(f.item.level)}${app.controlOf(f.item.id) ? ` · ISMS-P ${app.controlOf(f.item.id).id}` : ''}</small></td><td>${esc(f.scopeName)}</td>
         <td>${esc(ui.verdictLabel(f.result.verdict))}</td><td>${ui.multiline(f.result.finding)}</td><td>${ui.multiline(f.item.remediation || '-')}</td>
-        <td>${esc(A.actionState(f.action))}<br>${f.action.owner ? '담당 ' + esc(f.action.owner) + '<br>' : ''}기한 ${esc(f.action.due || '-')}${f.action.plan ? '<br>' + ui.multiline(f.action.plan) : ''}${f.action.doneAt ? `<br>완료 ${esc(f.action.doneAt)}` : ''}</td></tr>`).join('')}</tbody></table>` : '<p>취약·부분 조치 항목이 없습니다.</p>'}
+        <td>${esc(A.actionState(f.action))}<br>${f.action.owner ? '담당 ' + esc(f.action.owner) + '<br>' : ''}기한 ${esc(f.action.due || '-')}${f.action.plan ? '<br>' + ui.multiline(f.action.plan) : ''}${f.action.doneAt ? `<br>완료 ${esc(f.action.doneAt)}` : ''}${f.action.retestResult ? `<br>재점검 ${esc(f.action.retestResult)} (${esc(f.action.retestAt)}, ${esc(f.action.retestBy)})` : ''}</td></tr>`).join('')}</tbody></table>` : '<p>취약·부분 조치 항목이 없습니다.</p>'}
       <h2>5. 조치불가 항목 승인 내역</h2>
       ${unfixable.length ? `<table><thead><tr><th>항목</th><th>대상</th><th>사유</th><th>보완대책</th><th>최고경영자 승인</th></tr></thead><tbody>${unfixable.map(f => `<tr><td>${esc(f.item.id)} ${esc(f.item.name)}</td><td>${esc(f.scopeName)}</td><td>${esc(f.action.reason)}</td><td>${ui.multiline(f.action.compensating)}</td><td>${esc(f.action.approvedAt)} · ${esc(f.action.approvalRef)}</td></tr>`).join('')}</tbody></table>` : '<p>조치불가 항목이 없습니다.</p>'}
       <p class="muted">이 보고서는 공식 제출 서식이 아닙니다. 전자금융감독규정 제37조의3제2항의 결과보고서를 작성할 때 내용을 옮겨 씁니다.</p>`;
@@ -78,11 +78,11 @@
       ['점수 근거', RULES.SCORE_SOURCE + ' (준용)'], ['작성일', d.today]];
     return [
       { name: '요약', widths: [22, 70], rows: summaryRows },
-      { name: '점검결과', widths: [9, 14, 36, 7, 7, 16, 12, 40, 20, 10], rows: [['영역', '항목ID', '항목명', '등급', '배점', '대상', '판정', '발견 내용·사유', '증적 참조', '이전 결과'],
-        ...d.cells.map(c => [c.item.area, c.item.id, c.item.name, c.item.level, scoring.points(crit.scoring, c.item.level), c.scopeName, ui.verdictLabel(c.result.verdict) || '미점검', c.result.finding, c.result.evidence, c.result.carried ? '예' : ''])] },
-      { name: '이행계획', widths: [9, 14, 30, 16, 12, 30, 40, 12, 12, 30, 12, 20, 16, 30, 12, 16], rows: [['개선 구분', '항목ID', '항목명', '대상', '판정', '발견 내용', '대응 방안', '상태', '담당자', '조치 내용·계획', '조치 기한', '증적 참조', '완료일', '조치불가 사유·보완대책', '승인일', '승인 문서'],
+      { name: '점검결과', widths: [9, 14, 36, 7, 7, 16, 12, 40, 20, 10], rows: [['영역', '항목ID', '항목명', '등급', '배점', '대상', '판정', '발견 내용·사유', '증적 참조', '이전 결과', '확인 방법', '점검자', '관련 통제'],
+        ...d.cells.map(c => [c.item.area, c.item.id, c.item.name, c.item.level, scoring.points(crit.scoring, c.item.level), c.scopeName, ui.verdictLabel(c.result.verdict) || '미점검', c.result.finding, c.result.evidence, c.result.carried ? '예' : '', c.result.method || '', c.result.checker || '', app.controlOf(c.item.id)?.id || ''])] },
+      { name: '이행계획', widths: [9, 14, 30, 16, 12, 30, 40, 12, 12, 30, 12, 20, 16, 30, 12, 16], rows: [['개선 구분', '항목ID', '항목명', '대상', '판정', '발견 내용', '대응 방안', '상태', '담당자', '조치 내용·계획', '조치 기한', '증적 참조', '완료일', '조치불가 사유·보완대책', '승인일', '승인 문서', '재점검 결과', '재점검일', '확인자'],
         ...findings.map(f => [f.priority, f.item.id, f.item.name, f.scopeName, ui.verdictLabel(f.result.verdict), f.result.finding, f.item.remediation, A.actionState(f.action), f.action.owner, f.action.plan, f.action.due, f.action.evidence, f.action.doneAt,
-          [f.action.reason, f.action.compensating].filter(Boolean).join(' / '), f.action.approvedAt, f.action.approvalRef])] }
+          [f.action.reason, f.action.compensating].filter(Boolean).join(' / '), f.action.approvedAt, f.action.approvalRef, f.action.retestResult, f.action.retestAt, f.action.retestBy])] }
     ];
   }
 

@@ -1,8 +1,8 @@
 {
   "name": "security-checklist",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "취약점 진단 평가 도구 (HTML·CSS·순수 JavaScript)",
+  "description": "취약점 진단·침해대응 기록 도구 (HTML·CSS·순수 JavaScript)",
   "scripts": {
     "start": "python3 -m http.server 4173",
     "test": "playwright test"

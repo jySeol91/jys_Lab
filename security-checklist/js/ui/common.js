@@ -62,7 +62,7 @@
     return v ? (v.mark && v.code ? `${v.label} (${v.mark})` : v.label) : '';
   };
   const levelLabel = (criteria, level) => `${level} · ${app.scoring.points(criteria.scoring, level)}점`;
-  const STATE_CLASS = { '조치 완료': 'ok', '조치불가': 'warn', '기한 초과': 'bad', '계획 미수립': 'warn', '조치 예정': '', '정상': 'ok', '30일 이내 도래': 'warn', '진단 이력 없음': 'warn' };
+  const STATE_CLASS = { '조치 완료': 'ok', '조치불가': 'warn', '기한 초과': 'bad', '재조치 필요': 'bad', '계획 미수립': 'warn', '조치 예정': '', '정상': 'ok', '30일 이내 도래': 'warn', '진단 이력 없음': 'warn' };
   const badge = (text, kind = '') => `<span class="badge ${kind}">${esc(text)}</span>`;
 
   app.ui = {

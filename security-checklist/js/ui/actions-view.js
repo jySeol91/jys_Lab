@@ -14,6 +14,7 @@
       <div class="tile"><span>조치 예정</span><strong>${s.planned}</strong><small>기한 안</small></div>
       <div class="tile ${s.overdue ? 'bad' : ''}"><span>기한 초과</span><strong id="overdueCount">${s.overdue}</strong><small>조치 예정 중 기한 지남</small></div>
       <div class="tile ${s.unplanned ? 'warn' : ''}"><span>계획 미수립</span><strong id="unplannedCount">${s.unplanned}</strong><small>담당자·기한 없음</small></div>
+      <div class="tile ${s.rework ? 'bad' : ''}"><span>재조치 필요</span><strong id="reworkCount">${s.rework}</strong><small>재점검 미흡</small></div>
       <div class="tile"><span>조치불가</span><strong id="unfixableCount">${s.unfixable}</strong><small>최고경영자 승인</small></div>
     </div>`;
   }
@@ -43,6 +44,10 @@
             </div>
             <label>보완대책<textarea name="compensating" rows="2" maxlength="4000">${esc(a.compensating)}</textarea></label>
           </fieldset>
+          <fieldset><legend>재점검 (조치 완료 후)</legend><div class="grid">
+            <label>재점검 결과<select name="retestResult">${opts([['', '재점검 전'], ...RULES.RETEST.map(r => [r, r])], a.retestResult)}</select></label>
+            <label>재점검일<input type="date" name="retestAt" value="${esc(a.retestAt)}"></label>
+            <label>확인자<input name="retestBy" maxlength="80" value="${esc(a.retestBy)}"></label></div></fieldset>
           <button class="primary">저장</button> <output class="form-msg" role="status"></output>
         </form>
       </div>
@@ -63,7 +68,7 @@
         <p class="muted">취약·부분 조치로 판정한 칸마다 이행계획을 세웁니다. 기본 기한은 개선 구분(${RULES.PRIORITY_ORDER.map(p => `${p} ${store.state.settings.dueDays[p]}일`).join(', ')}, 진단 종료일 기준)으로 채워지며 바꿀 수 있습니다.</p>
         <div id="actionSummary">${summaryHtml(summary)}</div>
         <div class="toolbar">
-          <label>상태<select id="actionStateFilter">${opts([['all', '전체'], ...['조치 예정', '기한 초과', '계획 미수립', '조치 완료', '조치불가'].map(s => [s, s])], view.state)}</select></label>
+          <label>상태<select id="actionStateFilter">${opts([['all', '전체'], ...['조치 예정', '기한 초과', '계획 미수립', '재조치 필요', '조치 완료', '조치불가'].map(s => [s, s])], view.state)}</select></label>
           <label>개선 구분<select id="actionPriorityFilter">${opts([['all', '전체'], ...RULES.PRIORITY_ORDER.map(p => [p, p])], view.priority)}</select></label>
         </div>
       </section>
