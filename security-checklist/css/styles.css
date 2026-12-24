@@ -169,7 +169,7 @@ a { color: #135b92; }
   body { background: white; font-size: 12px; }
   .no-print, nav, header, #message { display: none !important; }
   main { padding: 0; max-width: none; }
-  [data-panel]:not([data-panel=report]) { display: none !important; }
+  [data-panel]:not([data-panel=report]):not([data-panel=incident]) { display: none !important; }
   .card { border: 0; padding: 0; }
   table { page-break-inside: auto; }
   tr { page-break-inside: avoid; }

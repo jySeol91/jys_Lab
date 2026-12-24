@@ -105,7 +105,7 @@
         <label>보기<select id="filterSelect">${opts([['all', '전체'], ['unchecked', '미점검'], ['findings', '취약·부분 조치'], ['missing', '기록 누락'], ['carried', '이전 결과(재확인 필요)'], ['revised', '개정 추가·변경'], ['prevfail', '직전 진단 취약']], view.filter)}</select></label>
         <label class="grow">검색<input id="itemQuery" type="search" value="${esc(view.query)}" placeholder="항목ID, 분류, 항목명"></label>
       </div>
-      <div class="scroll"><table class="items"><thead><tr><th>항목</th><th>등급·배점</th><th>판정</th><th>발견 내용·사유</th><th>증적 참조</th></tr></thead><tbody id="itemRows"></tbody></table></div>`
+      <div class="scroll"><table class="items"><thead><tr><th>항목</th><th>등급·배점</th><th>판정</th><th>발견 내용·사유</th><th>증적 · 확인 방법 · 점검자</th></tr></thead><tbody id="itemRows"></tbody></table></div>`
       : '<p class="muted">점검할 범위가 없습니다. [대상 자산 변경]으로 자산을 추가하세요.</p>'}
     </section>`;
   }
@@ -151,8 +151,16 @@
     }
   }
 
+  // 이 항목이 어느 통제의 증적이고, 기관별로 어떤 조항에 해당하는지
+  function basisText(itemId) {
+    const c = app.controlOf(itemId);
+    if (!c) return '';
+    const lines = Object.entries(app.CONTROL_SOURCES).filter(([k]) => c[k].length).map(([k, name]) => `${name}: ${c[k].join(', ')}`);
+    return [`ISMS-P ${c.id} ${c.name}`, ...lines].join('\n');
+  }
+
   function detailBlock(item) {
-    const parts = [['점검 내용', item.content], ['판단 기준', item.criteria], ['대응 방안', item.remediation], ['조치 시 영향', item.impact]].filter(([, v]) => v);
+    const parts = [['점검 내용', item.content], ['판단 기준', item.criteria], ['대응 방안', item.remediation], ['조치 시 영향', item.impact], ['관련 통제와 근거 조항', basisText(item.id)]].filter(([, v]) => v);
     return parts.length ? `<details class="criteria"><summary>점검 기준 보기</summary>${parts.map(([k, v]) => `<p><strong>${k}</strong><br>${ui.multiline(v)}</p>`).join('')}</details>` : '';
   }
 
@@ -168,7 +176,9 @@
         <td>${esc(ui.levelLabel(crit, item.level))}</td>
         <td><select aria-label="${esc(item.id)} 판정" data-field="verdict">${verdictOptions(f.r.verdict)}</select></td>
         <td><textarea aria-label="${esc(item.id)} 발견 내용" data-field="finding" rows="2" maxlength="4000">${esc(f.r.finding)}</textarea></td>
-        <td><input aria-label="${esc(item.id)} 증적" data-field="evidence" maxlength="500" value="${esc(f.r.evidence)}"></td>
+        <td><input aria-label="${esc(item.id)} 증적" data-field="evidence" maxlength="500" value="${esc(f.r.evidence)}">
+          <select aria-label="${esc(item.id)} 확인 방법" data-field="method">${opts([['', '확인 방법'], ...RULES.METHODS.map(m => [m, m])], f.r.method || '')}</select>
+          <input aria-label="${esc(item.id)} 점검자" data-field="checker" maxlength="80" placeholder="점검자" value="${esc(f.r.checker || '')}"></td>
       </tr>`);
     body.innerHTML = rows.join('') || '<tr><td colspan="5">표시할 항목이 없습니다.</td></tr>';
   }
@@ -259,7 +269,7 @@
     // 글자를 입력하다 창을 닫아도 남도록, 입력이 멈추면 잠시 뒤 저장합니다(칸을 벗어날 때도 저장).
     let typing;
     body.addEventListener('input', e => {
-      if (!['finding', 'evidence'].includes(e.target.dataset.field)) return;
+      if (!['finding', 'evidence', 'checker'].includes(e.target.dataset.field)) return;
       clearTimeout(typing);
       typing = setTimeout(() => { if (e.target.isConnected) onCellChange(e); }, 700);
     });

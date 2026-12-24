@@ -3,18 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>취약점 진단 평가</title>
+  <title>취약점 진단·침해대응</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <header class="no-print">
-  <h1>취약점 진단 평가</h1>
-  <p>점검 기준을 기준판으로 등록하고, 자산별로 판정해 [붙임4] 산식으로 점수를 내고, 취약 항목의 조치를 관리합니다.</p>
+  <h1>취약점 진단·침해대응</h1>
+  <p>자산별로 취약점을 진단하고 조치와 재점검을 관리합니다. 침해사고가 나면 신고 기한과 대응 경과를 기록하고 원인이 된 취약점과 연결합니다.</p>
 </header>
 <main>
   <nav class="no-print" aria-label="화면">
     <button data-tab="assess" aria-selected="true">진단 평가</button>
     <button data-tab="actions" aria-selected="false">조치 관리</button>
+    <button data-tab="incident" aria-selected="false">침해대응</button>
     <button data-tab="report" aria-selected="false">보고서</button>
     <button data-tab="criteria" aria-selected="false">기준판</button>
     <button data-tab="assets" aria-selected="false">자산·주기</button>
@@ -24,6 +25,7 @@
 
   <div id="tab-assess" data-panel="assess"></div>
   <div id="tab-actions" data-panel="actions" hidden></div>
+  <div id="tab-incident" data-panel="incident" hidden></div>
   <div id="tab-report" data-panel="report" hidden></div>
   <div id="tab-criteria" data-panel="criteria" hidden></div>
   <div id="tab-assets" data-panel="assets" hidden></div>
@@ -33,6 +35,7 @@
 <!-- file:// 로 직접 열어도 동작하도록 ES 모듈 대신 일반 스크립트를 순서대로 불러옵니다. -->
 <script src="js/data/rules.js"></script>
 <script src="js/data/initial-criteria.js"></script>
+<script src="js/data/controls.js"></script>
 <script src="js/lib/dates.js"></script>
 <script src="js/lib/zip.js"></script>
 <script src="js/lib/xlsx.js"></script>
@@ -40,11 +43,13 @@
 <script src="js/criteria.js"></script>
 <script src="js/scoring.js"></script>
 <script src="js/assessment.js"></script>
+<script src="js/incident.js"></script>
 <script src="js/schema.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/ui/common.js"></script>
 <script src="js/ui/assess-view.js"></script>
 <script src="js/ui/actions-view.js"></script>
+<script src="js/ui/incident-view.js"></script>
 <script src="js/ui/report-view.js"></script>
 <script src="js/ui/criteria-view.js"></script>
 <script src="js/ui/assets-view.js"></script>
