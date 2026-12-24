@@ -34,6 +34,7 @@
       && Array.isArray(a.assetIds) && a.assetIds.every(id => assetIds.has(id))
       && isObject(a.results) && Object.values(a.results).every(row => isObject(row) && Object.values(row).every(r => strings(r, ['verdict', 'finding', 'evidence']) && verdicts.includes(r.verdict)))
       && isObject(a.actions) && Object.values(a.actions).every(x => strings(x, ['status', 'plan', 'owner', 'due', 'doneAt', 'evidence', 'reason', 'compensating', 'approvedAt', 'approvalRef']) && RULES.ACTION_STATUS.includes(x.status))
+      && (a.filing === undefined || strings(a.filing, app.assessment.FILING.flatMap(f => [f.key + 'At', f.key + 'Ref']))) && (a.merges === undefined || Array.isArray(a.merges))
       && (a.carry === null || isObject(a.carry));
   }
 
@@ -48,8 +49,8 @@
     return isObject(days) && RULES.PRIORITY_ORDER.every(p => Number.isInteger(days[p]) && days[p] >= 0 && days[p] <= 3650);
   }
 
-  // 침해대응 기록이 없던 때의 저장 내용에 빈 목록을 더합니다.
-  const upgrade = x => (x?.app === APP && x.incidents === undefined ? { ...x, incidents: [] } : x);
+  // 예전 저장 내용을 지금 형식으로 맞춥니다(침해대응이 없던 때, 탐지·판단 시각을 나누기 전).
+  const upgrade = x => (x?.app === APP ? { ...x, incidents: Array.isArray(x.incidents) ? x.incidents.map(app.incident.upgrade) : x.incidents ?? [] } : x);
 
   const isLegacy = x => x && (x.schema === 1 || x.schema === 2) && Array.isArray(x.guides) && Array.isArray(x.cases) && !x.app;
 
