@@ -1,28 +1,28 @@
 # 정보보안 프로젝트 포트폴리오
 
-서버 취약점 점검, 악성코드·피싱 분석, 로그 수집 구축을 하면서 정리한 자료와 CTF 풀이입니다.
+취약점 점검, 악성코드 분석, SIEM 연동 업무 자료와 CTF 풀이를 정리한 저장소이다.
 
-주요 프로젝트는 다음과 같습니다:
+주요 프로젝트
 
 | 프로젝트 | 내용 |
 |---|---|
-| [security-checklist](./security-checklist) | 취약점 진단 결과를 조치와 재점검까지, 침해사고를 신고와 재발방지까지 이어서 관리하는 도구 |
-| [infra-vuln-check](./infra-vuln-check) | Linux/Unix 보안 설정 점검 스크립트의 구조와 점검항목 |
-| [Malware_Analysis_Report](./Malware_Analysis_Report) | MSI 설치 파일 악성코드 1건, HTML 첨부파일 피싱 2건의 분석 보고서 |
+| [security-checklist](./security-checklist) | 취약점 진단, 조치 관리, 침해대응 기록용 웹 도구 |
+| [infra-vuln-check](./infra-vuln-check) | Linux/Unix 서버 보안 점검 스크립트 (71개 항목) |
+| [Malware_Analysis_Report](./Malware_Analysis_Report) | 악성코드 분석 1건, HTML 첨부 피싱 분석 2건 |
 
-그 밖의 자료:
+그 외 자료
 
 - [BPFDoor 점검 스크립트](./Malware%20Inspection%20Guide/malware_diagnosis_guide.md)
 - [ArcSight Connector 구축 및 관리](./arcsight_guide/arcsight_guide.md)
-- [악성코드 분석용 가상머신 구성](./guide/malware_analysis_guide.md)
+- [악성코드 분석 환경 구성](./guide/malware_analysis_guide.md)
 - [CTF 문제 풀이](./CTF), [CTF 성과](./CTF_Results/CTF_Results.md)
 
 ---
 
 ## 자기소개
 
-- 서버 점검과 악성코드 분석 업무를 하면서, 찾은 문제가 조치까지 이어지게 하는 데 관심을 두고 있습니다.
-- 업무 밖에서는 CTF와 버그 바운티에 참여해 왔습니다.
+- 서버 취약점 점검과 악성코드 분석 업무를 수행했다. 점검 결과와 조치를 한 화면에서 관리하는 도구를 기획하고 제작했다.
+- CTF와 버그 바운티에 참여하고 있다.
 
 ---
 
