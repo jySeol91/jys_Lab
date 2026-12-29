@@ -16,6 +16,7 @@
     <button data-tab="assess" aria-selected="true">진단 평가</button>
     <button data-tab="actions" aria-selected="false">조치 관리</button>
     <button data-tab="incident" aria-selected="false">침해대응</button>
+    <button data-tab="analysis" aria-selected="false">악성코드 분석</button>
     <button data-tab="report" aria-selected="false">보고서</button>
     <button data-tab="criteria" aria-selected="false">기준판</button>
     <button data-tab="assets" aria-selected="false">자산·주기</button>
@@ -26,6 +27,7 @@
   <div id="tab-assess" data-panel="assess"></div>
   <div id="tab-actions" data-panel="actions" hidden></div>
   <div id="tab-incident" data-panel="incident" hidden></div>
+  <div id="tab-analysis" data-panel="analysis" hidden></div>
   <div id="tab-report" data-panel="report" hidden></div>
   <div id="tab-criteria" data-panel="criteria" hidden></div>
   <div id="tab-assets" data-panel="assets" hidden></div>
@@ -37,6 +39,7 @@
 <script src="js/data/initial-criteria.js"></script>
 <script src="js/data/controls.js"></script>
 <script src="js/data/finance-basis.js"></script>
+<script src="js/data/analyses.js"></script>
 <script src="js/lib/dates.js"></script>
 <script src="js/lib/zip.js"></script>
 <script src="js/lib/xlsx.js"></script>
@@ -46,6 +49,7 @@
 <script src="js/assessment.js"></script>
 <script src="js/merge.js"></script>
 <script src="js/incident.js"></script>
+<script src="js/analysis.js"></script>
 <script src="js/schema.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/ui/common.js"></script>
@@ -53,6 +57,7 @@
 <script src="js/ui/assess-view.js"></script>
 <script src="js/ui/actions-view.js"></script>
 <script src="js/ui/incident-view.js"></script>
+<script src="js/ui/analysis-view.js"></script>
 <script src="js/ui/report-view.js"></script>
 <script src="js/ui/criteria-view.js"></script>
 <script src="js/ui/assets-view.js"></script>

@@ -1,7 +1,7 @@
 // 저장 형식 검증과 이전 형식 변환.
 //
 // 현재 형식 (app: 'security-assessment', schema: 1)
-//   { criteria: [기준판], assets: [자산], assessments: [진단], incidents: [사고], settings }
+//   { criteria: [기준판], assets: [자산], assessments: [진단], incidents: [사고], analyses: [분석 보고서], settings }
 // 이전 형식: 보안 이슈 대응 점검표(사고 대응) 백업 { schema: 1|2, guides, cases }
 //   → 기준판(guides)만 가져올 수 있습니다. 사고 대응 기록(cases)은 이 도구가 다루지 않습니다.
 (function (app) {
@@ -16,7 +16,7 @@
   const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
 
   const freshSettings = () => ({ dueDays: { ...RULES.DEFAULT_DUE_DAYS } });
-  const fresh = () => ({ app: APP, schema: CURRENT_SCHEMA, criteria: [structuredClone(app.INITIAL_CRITERIA)], assets: [], assessments: [], incidents: [], settings: freshSettings() });
+  const fresh = () => ({ app: APP, schema: CURRENT_SCHEMA, criteria: [structuredClone(app.INITIAL_CRITERIA)], assets: [], assessments: [], incidents: [], analyses: structuredClone(app.INITIAL_ANALYSES), settings: freshSettings() });
 
   function validCriteria(c) {
     const levels = RULES.SCORING_TYPES[c?.scoring]?.levels;
@@ -45,12 +45,13 @@
     const criteriaIds = new Set(x.criteria.map(c => c.id)), assetIds = new Set(x.assets.map(s => s.id));
     if (!Array.isArray(x.assessments) || !x.assessments.every(a => validAssessment(a, criteriaIds, assetIds)) || !uniqueIds(x.assessments)) return false;
     if (!Array.isArray(x.incidents) || !x.incidents.every(app.incident.isValid) || !uniqueIds(x.incidents)) return false;
+    if (!Array.isArray(x.analyses) || !x.analyses.every(app.analysis.isValid) || !uniqueIds(x.analyses)) return false;
     const days = x.settings?.dueDays;
     return isObject(days) && RULES.PRIORITY_ORDER.every(p => Number.isInteger(days[p]) && days[p] >= 0 && days[p] <= 3650);
   }
 
-  // 예전 저장 내용을 지금 형식으로 맞춥니다(침해대응이 없던 때, 탐지·판단 시각을 나누기 전).
-  const upgrade = x => (x?.app === APP ? { ...x, incidents: Array.isArray(x.incidents) ? x.incidents.map(app.incident.upgrade) : x.incidents ?? [] } : x);
+  // 예전 저장 내용을 지금 형식으로 맞춥니다(침해대응이나 악성코드 분석이 없던 때, 탐지·판단 시각을 나누기 전).
+  const upgrade = x => (x?.app === APP ? { ...x, incidents: Array.isArray(x.incidents) ? x.incidents.map(app.incident.upgrade) : x.incidents ?? [], analyses: x.analyses ?? structuredClone(app.INITIAL_ANALYSES) } : x);
 
   const isLegacy = x => x && (x.schema === 1 || x.schema === 2) && Array.isArray(x.guides) && Array.isArray(x.cases) && !x.app;
 
